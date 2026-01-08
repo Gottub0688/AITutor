@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI题库助手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #1a1a1a;
+            --bg-secondary: #2a2a2a;
+            --bg-tertiary: #3a3a3a;
+            --text-primary: #ffffff;
+            --text-secondary: #b4b4b4;
+            --text-muted: #8a8a8a;
+            --accent: #10a37f;
+            --accent-hover: #0d8a6a;
+            --border: #404040;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--bg-primary);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 24px;
+            z-index: 100;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .logo-icon { font-size: 28px; }
+        .nav-links {
+            display: flex;
+            gap: 24px;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+        .main {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 80px 24px 120px;
+        }
+        .welcome {
+            text-align: center;
+            padding: 60px 0;
+        }
+        .welcome h1 { font-size: 36px; margin-bottom: 16px; }
+        .welcome p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            max-width: 500px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+        .suggestions {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .suggestion {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+        }
+        .suggestion:hover { border-color: var(--accent); }
+        .suggestion-title { font-weight: 500; margin-bottom: 4px; }
+        .suggestion-desc { font-size: 12px; color: var(--text-muted); }
+        .conversation { display: none; }
+        .conversation.active { display: block; }
+        .message { margin-bottom: 24px; animation: fadeIn 0.3s; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .message-user { display: flex; justify-content: flex-end; }
+        .message-user .bubble {
+            background: var(--accent);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 18px 18px 4px 18px;
+            max-width: 70%;
+        }
+        .message-ai { display: flex; gap: 12px; }
+        .ai-avatar {
+            width: 32px; height: 32px;
+            background: var(--accent);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .message-ai .bubble { flex: 1; line-height: 1.7; }
+        .result-doc {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-top: 16px;
+            overflow: hidden;
+        }
+        .doc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border);
+        }
+        .doc-title { font-size: 14px; font-weight: 500; }
+        .doc-actions button {
+            padding: 6px 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+        .doc-actions button:hover {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        .doc-content {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+        .doc-content h1, .doc-content h2, .doc-content h3 { margin: 16px 0 8px; }
+        .doc-content h3 { color: var(--accent); }
+        .doc-content hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+        .question-card {
+            background: var(--bg-tertiary);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+        .question-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .tag {
+            padding: 4px 10px;
+            background: var(--bg-primary);
+            border-radius: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        .tag.highlight { background: var(--accent); color: white; }
+        .btn-practice {
+            display: inline-block;
+            padding: 8px 16px;
+            background: var(--accent);
+            color: white;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+        .btn-practice:hover { background: var(--accent-hover); }
+        .loading { display: flex; align-items: center; gap: 12px; color: var(--text-muted); }
+        .loading-dots { display: flex; gap: 4px; }
+        .loading-dots span {
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+        .loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        .input-area {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-primary);
+            padding: 20px;
+            border-top: 1px solid var(--border);
+        }
+        .input-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            gap: 12px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 16px;
+        }
+        .input-container:focus-within { border-color: var(--accent); }
+        .input-container textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            min-height: 24px;
+            max-height: 120px;
+            font-family: inherit;
+        }
+        .input-container textarea::placeholder { color: var(--text-muted); }
+        .btn-send {
+            width: 36px; height: 36px;
+            background: var(--accent);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .btn-send:disabled { background: var(--bg-tertiary); cursor: not-allowed; }
+        @media (max-width: 768px) {
+            .suggestions { grid-template-columns: 1fr; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">📚</span>
+            <span>AI题库助手</span>
+        </div>
+        <nav class="nav-links">
+            <a href="/" class="active">题库检索</a>
+            <a href="/analysis">学习分析</a>
+            <a href="/diagnosis">认知诊断</a>
+            <a href="/community">学习社区</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="welcome" id="welcome">
+            <h1>📚 AI题库助手</h1>
+            <p>智能检索高考真题，AI实时辅导，追踪学习薄弱项</p>
+            <div class="suggestions">
+                <div class="suggestion" onclick="useSuggestion('请帮我整理近10年上海高考物理电磁感应计算题')">
+                    <div class="suggestion-title">🔬 电磁感应专项</div>
+                    <div class="suggestion-desc">近10年上海高考物理电磁感应题</div>
+                </div>
+                <div class="suggestion" onclick="useSuggestion('找出上海高考数学函数与导数题目')">
+                    <div class="suggestion-title">📐 函数与导数</div>
+                    <div class="suggestion-desc">上海高考数学函数类题目</div>
+                </div>
+                <div class="suggestion" onclick="useSuggestion('整理物理自感现象相关题目')">
+                    <div class="suggestion-title">⚡ 自感现象</div>
+                    <div class="suggestion-desc">电磁感应-自感专题</div>
+                </div>
+                <div class="suggestion" onclick="useSuggestion('搜索交流电相关计算题')">
+                    <div class="suggestion-title">〰️ 交流电</div>
+                    <div class="suggestion-desc">交流电产生与计算</div>
+                </div>
+            </div>
+        </div>
+        <div class="conversation" id="conversation"></div>
+    </main>
+
+    <div class="input-area">
+        <div class="input-container">
+            <textarea id="userInput" placeholder="描述你想要的题目，如：近10年上海高考物理电磁感应计算题" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage()}" oninput="this.style.height='auto';this.style.height=Math.min(this.scrollHeight,120)+'px'"></textarea>
+            <button class="btn-send" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        let currentDoc = '';
+
+        function useSuggestion(text) {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('userInput');
+            const query = input.value.trim();
+            if (!query) return;
+
+            document.getElementById('welcome').style.display = 'none';
+            const conv = document.getElementById('conversation');
+            conv.classList.add('active');
+
+            conv.innerHTML += `<div class="message message-user"><div class="bubble">${escapeHtml(query)}</div></div>`;
+            input.value = '';
+            input.style.height = 'auto';
+
+            const loadingId = 'loading-' + Date.now();
+            conv.innerHTML += `<div class="message message-ai" id="${loadingId}"><div class="ai-avatar">📚</div><div class="loading"><div class="loading-dots"><span></span><span></span><span></span></div><span>正在检索...</span></div></div>`;
+            conv.scrollTop = conv.scrollHeight;
+
+            try {
+                const res = await fetch('/api/search', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({query})
+                });
+                const data = await res.json();
+                document.getElementById(loadingId).remove();
+
+                let html = `<div class="message message-ai"><div class="ai-avatar">📚</div><div class="bubble">`;
+                
+                if (data.count > 0) {
+                    html += `<p>找到 <strong>${data.count}</strong> 道符合条件的题目</p>`;
+                    
+                    data.questions.slice(0, 5).forEach(q => {
+                        html += `
+                        <div class="question-card">
+                            <div class="question-meta">
+                                <span class="tag highlight">${q.year}年</span>
+                                <span class="tag">${q.region}</span>
+                                <span class="tag">${q.subject}</span>
+                                ${q.tags.map(t => `<span class="tag">${t}</span>`).join('')}
+                            </div>
+                            <div style="font-size:14px;color:var(--text-secondary);margin-bottom:8px;">${q.question.substring(0, 100)}...</div>
+                            <a href="/practice/${q.id}" class="btn-practice">🎯 开始AI辅导练习</a>
+                        </div>`;
+                    });
+
+                    currentDoc = data.document;
+                    html += `
+                    <div class="result-doc">
+                        <div class="doc-header">
+                            <span class="doc-title">📄 完整题目文档</span>
+                            <div class="doc-actions">
+                                <button onclick="copyDoc()">📋 复制</button>
+                                <button onclick="downloadDoc()">💾 下载</button>
+                            </div>
+                        </div>
+                        <div class="doc-content">${formatDoc(data.document)}</div>
+                    </div>`;
+                } else {
+                    html += `<p>没有找到符合条件的题目，试试其他关键词？</p>`;
+                }
+
+                html += `</div></div>`;
+                conv.innerHTML += html;
+                conv.scrollTop = conv.scrollHeight;
+            } catch (e) {
+                document.getElementById(loadingId)?.remove();
+                conv.innerHTML += `<div class="message message-ai"><div class="ai-avatar">📚</div><div class="bubble">搜索出错了，请重试</div></div>`;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatDoc(doc) {
+            return doc.replace(/^### (.*$)/gm, '<h3>$1</h3>').replace(/^## (.*$)/gm, '<h2>$1</h2>').replace(/^# (.*$)/gm, '<h1>$1</h1>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n---\n/g, '<hr>').replace(/\n/g, '<br>');
+        }
+
+        function copyDoc() { navigator.clipboard.writeText(currentDoc).then(() => alert('已复制')); }
+        function downloadDoc() {
+            const blob = new Blob([currentDoc], {type: 'text/markdown'});
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = '题目整理_' + new Date().toISOString().slice(0,10) + '.md';
+            a.click();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学习社区 - AI题库助手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #252525;
+            --bg-card: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666;
+            --accent: #10a37f;
+            --accent-light: #1ed4a0;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --purple: #8b5cf6;
+            --border: #333;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+        
+        .header { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: var(--bg-secondary); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; }
+        .nav-links { display: flex; gap: 8px; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 8px; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-primary); background: var(--bg-tertiary); }
+        
+        .main { max-width: 1200px; margin: 0 auto; padding: 80px 24px 40px; }
+        
+        .page-header { margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+        .page-title { font-size: 28px; font-weight: 700; }
+        
+        .tabs { display: flex; gap: 8px; background: var(--bg-secondary); padding: 6px; border-radius: 12px; }
+        .tab { padding: 10px 20px; border-radius: 8px; border: none; background: transparent; color: var(--text-secondary); font-size: 14px; cursor: pointer; transition: all 0.2s; }
+        .tab.active { background: var(--accent); color: white; }
+        .tab:hover:not(.active) { color: var(--text-primary); }
+        
+        .content-grid { display: grid; grid-template-columns: 1fr 340px; gap: 24px; }
+        
+        /* 主内容区 */
+        .main-content { display: flex; flex-direction: column; gap: 20px; }
+        
+        /* 帖子卡片 */
+        .post-card { background: var(--bg-card); border-radius: 16px; padding: 20px; border: 1px solid var(--border); transition: border-color 0.2s; }
+        .post-card:hover { border-color: var(--accent); }
+        .post-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+        .post-user { display: flex; align-items: center; gap: 12px; }
+        .user-avatar { font-size: 32px; }
+        .user-info { display: flex; flex-direction: column; }
+        .user-name { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+        .verified-badge { font-size: 12px; padding: 2px 8px; background: var(--accent); color: white; border-radius: 10px; }
+        .post-time { font-size: 12px; color: var(--text-muted); }
+        .post-question { font-size: 12px; padding: 4px 10px; background: var(--bg-tertiary); border-radius: 12px; color: var(--text-secondary); }
+        
+        .post-title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+        .post-content { color: var(--text-secondary); font-size: 14px; line-height: 1.7; margin-bottom: 16px; white-space: pre-wrap; }
+        
+        .post-steps { background: var(--bg-tertiary); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .post-steps-title { font-size: 13px; color: var(--text-muted); margin-bottom: 12px; }
+        .step-list { display: flex; flex-direction: column; gap: 8px; }
+        .step-item { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+        .step-num { width: 24px; height: 24px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+        
+        .post-actions { display: flex; gap: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .action-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--bg-tertiary); border: none; border-radius: 8px; color: var(--text-secondary); font-size: 13px; cursor: pointer; transition: all 0.2s; }
+        .action-btn:hover { background: var(--accent); color: white; }
+        .action-btn.liked { color: var(--error); }
+        
+        /* 求助卡片 */
+        .help-card { background: var(--bg-card); border-radius: 16px; padding: 20px; border: 1px solid var(--border); border-left: 4px solid var(--warning); }
+        .help-card.answered { border-left-color: var(--accent); }
+        .help-card.solved { border-left-color: var(--info); }
+        
+        .help-status { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 12px; margin-bottom: 12px; }
+        .help-status.pending { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .help-status.answered { background: rgba(16, 163, 127, 0.2); color: var(--accent-light); }
+        
+        .reply-section { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+        .reply-item { display: flex; gap: 12px; padding: 12px; background: var(--bg-tertiary); border-radius: 12px; margin-bottom: 12px; }
+        .reply-item.best { border: 1px solid var(--accent); background: rgba(16, 163, 127, 0.1); }
+        .reply-avatar { font-size: 24px; }
+        .reply-content { flex: 1; }
+        .reply-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .reply-user { font-weight: 500; font-size: 14px; }
+        .reply-text { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+        .best-badge { font-size: 11px; padding: 2px 8px; background: var(--accent); color: white; border-radius: 10px; }
+        
+        .reply-input { display: flex; gap: 12px; margin-top: 12px; }
+        .reply-input input { flex: 1; padding: 12px 16px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 14px; }
+        .reply-input input:focus { outline: none; border-color: var(--accent); }
+        .reply-input button { padding: 12px 20px; background: var(--accent); border: none; border-radius: 10px; color: white; font-size: 14px; cursor: pointer; }
+        
+        /* 侧边栏 */
+        .sidebar { display: flex; flex-direction: column; gap: 20px; }
+        
+        .sidebar-card { background: var(--bg-card); border-radius: 16px; padding: 20px; border: 1px solid var(--border); }
+        .sidebar-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        
+        /* 题目统计 */
+        .question-select { width: 100%; padding: 12px 16px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 14px; margin-bottom: 16px; cursor: pointer; }
+        .question-select:focus { outline: none; border-color: var(--accent); }
+        
+        .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+        .stat-item { text-align: center; padding: 16px; background: var(--bg-tertiary); border-radius: 12px; }
+        .stat-value { font-size: 24px; font-weight: 700; color: var(--accent); }
+        .stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+        
+        .step-analysis { margin-top: 16px; }
+        .step-analysis-title { font-size: 14px; color: var(--text-muted); margin-bottom: 12px; }
+        .step-bar { margin-bottom: 12px; }
+        .step-bar-header { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+        .step-bar-fill { height: 8px; background: var(--bg-primary); border-radius: 4px; overflow: hidden; }
+        .step-bar-fill div { height: 100%; background: var(--accent); border-radius: 4px; }
+        .step-error { font-size: 12px; color: var(--warning); margin-top: 4px; }
+        
+        .method-list { margin-top: 16px; }
+        .method-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; background: var(--bg-tertiary); border-radius: 10px; margin-bottom: 8px; }
+        .method-name { font-size: 13px; }
+        .method-stats { display: flex; gap: 12px; font-size: 12px; color: var(--text-muted); }
+        
+        /* 发帖按钮 */
+        .create-btn { width: 100%; padding: 14px; background: var(--accent); border: none; border-radius: 12px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.2s; }
+        .create-btn:hover { background: var(--accent-light); }
+        .create-btn.help { background: var(--warning); }
+        .create-btn.help:hover { background: #d97706; }
+        
+        /* 模态框 */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: var(--bg-secondary); border-radius: 20px; padding: 24px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .modal-title { font-size: 20px; font-weight: 600; }
+        .modal-close { width: 36px; height: 36px; background: var(--bg-tertiary); border: none; border-radius: 50%; color: var(--text-primary); font-size: 20px; cursor: pointer; }
+        .form-group { margin-bottom: 16px; }
+        .form-label { display: block; font-size: 14px; margin-bottom: 8px; color: var(--text-secondary); }
+        .form-input, .form-textarea { width: 100%; padding: 12px 16px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 10px; color: var(--text-primary); font-size: 14px; font-family: inherit; }
+        .form-input:focus, .form-textarea:focus { outline: none; border-color: var(--accent); }
+        .form-textarea { min-height: 120px; resize: vertical; }
+        .form-submit { width: 100%; padding: 14px; background: var(--accent); border: none; border-radius: 12px; color: white; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+        
+        /* 空状态 */
+        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        
+        @media (max-width: 1024px) {
+            .content-grid { grid-template-columns: 1fr; }
+            .sidebar { order: -1; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <span>📚</span>
+            <span>AI题库助手</span>
+        </div>
+        <nav class="nav-links">
+            <a href="/">题库检索</a>
+            <a href="/analysis">学习分析</a>
+            <a href="/diagnosis">认知诊断</a>
+            <a href="/community" class="active">学习社区</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">👥 学习社区</h1>
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('posts')">💡 思路分享</button>
+                <button class="tab" onclick="switchTab('helps')">🆘 求助问答</button>
+            </div>
+        </div>
+
+        <div class="content-grid">
+            <div class="main-content" id="mainContent">
+                <!-- 内容通过JS动态加载 -->
+            </div>
+
+            <div class="sidebar">
+                <!-- 题目统计 -->
+                <div class="sidebar-card">
+                    <h3 class="sidebar-title">📊 题目统计</h3>
+                    <select class="question-select" id="questionSelect" onchange="loadQuestionStats()">
+                        <option value="1">题目1: 电磁感应-线圈转动</option>
+                        <option value="2">题目2: 导轨问题-安培力</option>
+                        <option value="3">题目3: 自感现象</option>
+                        <option value="4">题目4: 电磁阻尼</option>
+                        <option value="5">题目5: 交流电</option>
+                        <option value="6">题目6: 函数导数</option>
+                    </select>
+                    <div id="questionStats">
+                        <!-- 统计数据动态加载 -->
+                    </div>
+                </div>
+
+                <!-- 发帖按钮 -->
+                <div class="sidebar-card">
+                    <button class="create-btn" onclick="openModal('post')">
+                        ✏️ 分享我的解题思路
+                    </button>
+                    <button class="create-btn help" style="margin-top: 12px;" onclick="openModal('help')">
+                        🙋 发起求助
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 发帖模态框 -->
+    <div class="modal-overlay" id="postModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">分享解题思路</h2>
+                <button class="modal-close" onclick="closeModal('post')">×</button>
+            </div>
+            <form onsubmit="submitPost(event)">
+                <div class="form-group">
+                    <label class="form-label">选择题目</label>
+                    <select class="form-input" id="postQuestion" required>
+                        <option value="1">题目1: 电磁感应-线圈转动</option>
+                        <option value="2">题目2: 导轨问题</option>
+                        <option value="3">题目3: 自感现象</option>
+                        <option value="4">题目4: 电磁阻尼</option>
+                        <option value="5">题目5: 交流电</option>
+                        <option value="6">题目6: 函数导数</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">标题</label>
+                    <input type="text" class="form-input" id="postTitle" placeholder="给你的思路起个标题" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">思路内容</label>
+                    <textarea class="form-textarea" id="postContent" placeholder="详细描述你的解题思路..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">你的昵称</label>
+                    <input type="text" class="form-input" id="postUser" placeholder="怎么称呼你？" value="匿名用户">
+                </div>
+                <button type="submit" class="form-submit">发布分享</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 求助模态框 -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">发起求助</h2>
+                <button class="modal-close" onclick="closeModal('help')">×</button>
+            </div>
+            <form onsubmit="submitHelp(event)">
+                <div class="form-group">
+                    <label class="form-label">选择题目</label>
+                    <select class="form-input" id="helpQuestion" required>
+                        <option value="1">题目1: 电磁感应-线圈转动</option>
+                        <option value="2">题目2: 导轨问题</option>
+                        <option value="3">题目3: 自感现象</option>
+                        <option value="4">题目4: 电磁阻尼</option>
+                        <option value="5">题目5: 交流电</option>
+                        <option value="6">题目6: 函数导数</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">问题标题</label>
+                    <input type="text" class="form-input" id="helpTitle" placeholder="简要描述你的问题" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">详细描述</label>
+                    <textarea class="form-textarea" id="helpContent" placeholder="详细说明你卡在哪里，已经尝试过什么..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">你的昵称</label>
+                    <input type="text" class="form-input" id="helpUser" placeholder="怎么称呼你？" value="匿名用户">
+                </div>
+                <button type="submit" class="form-submit">发布求助</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'posts';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            loadContent();
+        }
+
+        async function loadContent() {
+            const container = document.getElementById('mainContent');
+            
+            if (currentTab === 'posts') {
+                const res = await fetch('/api/community/posts');
+                const posts = await res.json();
+                
+                if (posts.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">📝</div><p>还没有人分享思路，成为第一个！</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = posts.map(post => `
+                    <div class="post-card">
+                        <div class="post-header">
+                            <div class="post-user">
+                                <span class="user-avatar">${post.avatar}</span>
+                                <div class="user-info">
+                                    <span class="user-name">
+                                        ${post.user}
+                                        ${post.is_verified ? '<span class="verified-badge">优质回答</span>' : ''}
+                                    </span>
+                                    <span class="post-time">${post.timestamp}</span>
+                                </div>
+                            </div>
+                            <span class="post-question">题目${post.question_id}</span>
+                        </div>
+                        <h3 class="post-title">${post.title}</h3>
+                        <div class="post-content">${post.content}</div>
+                        ${post.steps && post.steps.length ? `
+                            <div class="post-steps">
+                                <div class="post-steps-title">📝 我的解题步骤</div>
+                                <div class="step-list">
+                                    ${post.steps.map((step, i) => `
+                                        <div class="step-item">
+                                            <span class="step-num">${i + 1}</span>
+                                            <span>${step}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div class="post-actions">
+                            <button class="action-btn" onclick="likePost(${post.id})">👍 ${post.likes}</button>
+                            <button class="action-btn">💬 ${post.comments}</button>
+                            <button class="action-btn">🔗 分享</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                const res = await fetch('/api/community/helps');
+                const helps = await res.json();
+                
+                if (helps.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🙋</div><p>暂无求助，有问题尽管问！</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = helps.map(help => `
+                    <div class="help-card ${help.status}">
+                        <span class="help-status ${help.status}">${help.status === 'pending' ? '⏳ 等待回答' : '✅ 已有回答'}</span>
+                        <div class="post-header">
+                            <div class="post-user">
+                                <span class="user-avatar">${help.avatar}</span>
+                                <div class="user-info">
+                                    <span class="user-name">${help.user}</span>
+                                    <span class="post-time">${help.timestamp}</span>
+                                </div>
+                            </div>
+                            <span class="post-question">题目${help.question_id}</span>
+                        </div>
+                        <h3 class="post-title">${help.title}</h3>
+                        <div class="post-content">${help.content}</div>
+                        
+                        ${help.replies && help.replies.length ? `
+                            <div class="reply-section">
+                                <div style="font-size:14px;color:var(--text-muted);margin-bottom:12px;">💬 ${help.replies.length} 条回答</div>
+                                ${help.replies.map(reply => `
+                                    <div class="reply-item ${reply.is_best ? 'best' : ''}">
+                                        <span class="reply-avatar">${reply.avatar}</span>
+                                        <div class="reply-content">
+                                            <div class="reply-header">
+                                                <span class="reply-user">${reply.user} ${reply.is_best ? '<span class="best-badge">最佳回答</span>' : ''}</span>
+                                                <span style="font-size:12px;color:var(--text-muted);">${reply.timestamp}</span>
+                                            </div>
+                                            <div class="reply-text">${reply.content}</div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                        
+                        <div class="reply-input">
+                            <input type="text" placeholder="写下你的回答..." id="reply-${help.id}">
+                            <button onclick="submitReply(${help.id})">回答</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function loadQuestionStats() {
+            const questionId = document.getElementById('questionSelect').value;
+            const res = await fetch(`/api/community/stats/${questionId}`);
+            const stats = await res.json();
+            
+            document.getElementById('questionStats').innerHTML = `
+                <div class="stat-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.total_attempts}</div>
+                        <div class="stat-label">练习人次</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.success_rate}%</div>
+                        <div class="stat-label">完成率</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.avg_duration}s</div>
+                        <div class="stat-label">平均用时</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${stats.similar_users}</div>
+                        <div class="stat-label">与你相似</div>
+                    </div>
+                </div>
+                
+                <div class="step-analysis">
+                    <div class="step-analysis-title">📈 各步骤完成情况</div>
+                    ${stats.step_stats.map(step => `
+                        <div class="step-bar">
+                            <div class="step-bar-header">
+                                <span>${step.title}</span>
+                                <span>${step.success_rate}%</span>
+                            </div>
+                            <div class="step-bar-fill">
+                                <div style="width: ${step.success_rate}%"></div>
+                            </div>
+                            <div class="step-error">⚠️ 常见错误: ${step.common_error}</div>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div class="method-list">
+                    <div class="step-analysis-title">🎯 解题方法分布</div>
+                    ${stats.method_distribution.map(m => `
+                        <div class="method-item">
+                            <span class="method-name">${m.method}</span>
+                            <div class="method-stats">
+                                <span>${m.percentage}%使用</span>
+                                <span style="color:var(--accent);">${m.success_rate}%成功</span>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function openModal(type) {
+            document.getElementById(type + 'Modal').classList.add('active');
+        }
+
+        function closeModal(type) {
+            document.getElementById(type + 'Modal').classList.remove('active');
+        }
+
+        async function submitPost(e) {
+            e.preventDefault();
+            const data = {
+                question_id: parseInt(document.getElementById('postQuestion').value),
+                title: document.getElementById('postTitle').value,
+                content: document.getElementById('postContent').value,
+                user: document.getElementById('postUser').value || '匿名用户',
+                avatar: '👤'
+            };
+            
+            await fetch('/api/community/posts', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            
+            closeModal('post');
+            loadContent();
+            alert('发布成功！');
+        }
+
+        async function submitHelp(e) {
+            e.preventDefault();
+            const data = {
+                question_id: parseInt(document.getElementById('helpQuestion').value),
+                title: document.getElementById('helpTitle').value,
+                content: document.getElementById('helpContent').value,
+                user: document.getElementById('helpUser').value || '匿名用户'
+            };
+            
+            await fetch('/api/community/helps', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            });
+            
+            closeModal('help');
+            loadContent();
+            alert('求助已发布！');
+        }
+
+        async function submitReply(helpId) {
+            const input = document.getElementById('reply-' + helpId);
+            if (!input.value.trim()) return;
+            
+            await fetch(`/api/community/helps/${helpId}/reply`, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    content: input.value,
+                    user: '热心网友'
+                })
+            });
+            
+            input.value = '';
+            loadContent();
+        }
+
+        function likePost(postId) {
+            alert('点赞成功！');
+        }
+
+        // 初始化
+        loadContent();
+        loadQuestionStats();
+    </script>
+</body>
+</html>

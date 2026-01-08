@@ -1,0 +1,881 @@
+[
+  {
+    "id": 1,
+    "user_id": "小丽",
+    "question_id": 3,
+    "tags": [
+      "电磁感应",
+      "自感现象"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "计算错误",
+        "input": "算出来是5"
+      }
+    ],
+    "duration": 61,
+    "timestamp": "2025-12-14T00:57:45.865212"
+  },
+  {
+    "id": 2,
+    "user_id": "小雪",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "忘记乘匝数",
+        "input": "结果是100V"
+      },
+      {
+        "type": "审题不清",
+        "input": "漏看条件"
+      }
+    ],
+    "duration": 116,
+    "timestamp": "2026-01-05T00:57:45.865235"
+  },
+  {
+    "id": 3,
+    "user_id": "小杰",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "起始位置错误",
+        "input": "用sin表示"
+      },
+      {
+        "type": "用最大值算功率",
+        "input": "功率800W"
+      }
+    ],
+    "duration": 188,
+    "timestamp": "2025-12-16T00:57:45.865245"
+  },
+  {
+    "id": 4,
+    "user_id": "小丽",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 2,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "起始位置错误",
+        "input": "用sin表示"
+      },
+      {
+        "type": "公式错误",
+        "input": "速度4m/s"
+      }
+    ],
+    "duration": 101,
+    "timestamp": "2025-12-23T00:57:45.865265"
+  },
+  {
+    "id": 5,
+    "user_id": "小芳",
+    "question_id": 3,
+    "tags": [
+      "电磁感应",
+      "自感现象"
+    ],
+    "steps_completed": 4,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "计算错误",
+        "input": "算出来是5"
+      }
+    ],
+    "duration": 117,
+    "timestamp": "2025-12-22T00:57:45.865272"
+  },
+  {
+    "id": 6,
+    "user_id": "小华",
+    "question_id": 5,
+    "tags": [
+      "电磁感应",
+      "交流电"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "公式错误",
+        "input": "速度4m/s"
+      }
+    ],
+    "duration": 231,
+    "timestamp": "2025-12-10T00:57:45.865279"
+  },
+  {
+    "id": 7,
+    "user_id": "小红",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 3,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "审题不清",
+        "input": "漏看条件"
+      }
+    ],
+    "duration": 106,
+    "timestamp": "2025-12-27T00:57:45.865285"
+  },
+  {
+    "id": 8,
+    "user_id": "小芳",
+    "question_id": 5,
+    "tags": [
+      "电磁感应",
+      "交流电"
+    ],
+    "steps_completed": 1,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 175,
+    "timestamp": "2026-01-02T00:57:45.865290"
+  },
+  {
+    "id": 9,
+    "user_id": "小芳",
+    "question_id": 1,
+    "tags": [
+      "电磁感应",
+      "法拉第定律"
+    ],
+    "steps_completed": 2,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "公式错误",
+        "input": "速度4m/s"
+      }
+    ],
+    "duration": 89,
+    "timestamp": "2025-12-26T00:57:45.865296"
+  },
+  {
+    "id": 10,
+    "user_id": "小杰",
+    "question_id": 1,
+    "tags": [
+      "电磁感应",
+      "法拉第定律"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "审题不清",
+        "input": "漏看条件"
+      }
+    ],
+    "duration": 294,
+    "timestamp": "2025-12-22T00:57:45.865302"
+  },
+  {
+    "id": 11,
+    "user_id": "小雪",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "用最大值算功率",
+        "input": "功率800W"
+      }
+    ],
+    "duration": 76,
+    "timestamp": "2025-12-10T00:57:45.865308"
+  },
+  {
+    "id": 12,
+    "user_id": "小伟",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "概念混淆",
+        "input": "电流方向相反"
+      }
+    ],
+    "duration": 299,
+    "timestamp": "2025-12-31T00:57:45.865314"
+  },
+  {
+    "id": 13,
+    "user_id": "小丽",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 250,
+    "timestamp": "2026-01-08T00:57:45.865319"
+  },
+  {
+    "id": 14,
+    "user_id": "小强",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 142,
+    "timestamp": "2026-01-02T00:57:45.865325"
+  },
+  {
+    "id": 15,
+    "user_id": "小华",
+    "question_id": 3,
+    "tags": [
+      "电磁感应",
+      "自感现象"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 199,
+    "timestamp": "2025-12-28T00:57:45.865335"
+  },
+  {
+    "id": 16,
+    "user_id": "小伟",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 236,
+    "timestamp": "2026-01-04T00:57:45.865340"
+  },
+  {
+    "id": 17,
+    "user_id": "小强",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 90,
+    "timestamp": "2025-12-17T00:57:45.865344"
+  },
+  {
+    "id": 18,
+    "user_id": "小伟",
+    "question_id": 5,
+    "tags": [
+      "电磁感应",
+      "交流电"
+    ],
+    "steps_completed": 2,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 143,
+    "timestamp": "2025-12-25T00:57:45.865349"
+  },
+  {
+    "id": 19,
+    "user_id": "小明",
+    "question_id": 4,
+    "tags": [
+      "电磁感应",
+      "电磁阻尼"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 104,
+    "timestamp": "2026-01-05T00:57:45.865353"
+  },
+  {
+    "id": 20,
+    "user_id": "小红",
+    "question_id": 1,
+    "tags": [
+      "电磁感应",
+      "法拉第定律"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "起始位置错误",
+        "input": "用sin表示"
+      }
+    ],
+    "duration": 228,
+    "timestamp": "2025-12-15T00:57:45.865359"
+  },
+  {
+    "id": 21,
+    "user_id": "小雪",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 123,
+    "timestamp": "2025-12-23T00:57:45.865363"
+  },
+  {
+    "id": 22,
+    "user_id": "小强",
+    "question_id": 4,
+    "tags": [
+      "电磁感应",
+      "电磁阻尼"
+    ],
+    "steps_completed": 4,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 292,
+    "timestamp": "2025-12-16T00:57:45.865368"
+  },
+  {
+    "id": 23,
+    "user_id": "小强",
+    "question_id": 5,
+    "tags": [
+      "电磁感应",
+      "交流电"
+    ],
+    "steps_completed": 2,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 108,
+    "timestamp": "2025-12-27T00:57:45.865373"
+  },
+  {
+    "id": 24,
+    "user_id": "小杰",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 108,
+    "timestamp": "2026-01-01T00:57:45.865377"
+  },
+  {
+    "id": 25,
+    "user_id": "小明",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 4,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "审题不清",
+        "input": "漏看条件"
+      }
+    ],
+    "duration": 263,
+    "timestamp": "2025-12-25T00:57:45.865383"
+  },
+  {
+    "id": 26,
+    "user_id": "小杰",
+    "question_id": 4,
+    "tags": [
+      "电磁感应",
+      "电磁阻尼"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 135,
+    "timestamp": "2025-12-11T00:57:45.865389"
+  },
+  {
+    "id": 27,
+    "user_id": "小芳",
+    "question_id": 5,
+    "tags": [
+      "电磁感应",
+      "交流电"
+    ],
+    "steps_completed": 4,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "概念混淆",
+        "input": "电流方向相反"
+      },
+      {
+        "type": "忘记乘匝数",
+        "input": "结果是100V"
+      }
+    ],
+    "duration": 97,
+    "timestamp": "2025-12-24T00:57:45.865396"
+  },
+  {
+    "id": 28,
+    "user_id": "小明",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 3,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "审题不清",
+        "input": "漏看条件"
+      }
+    ],
+    "duration": 96,
+    "timestamp": "2025-12-29T00:57:45.865402"
+  },
+  {
+    "id": 29,
+    "user_id": "小丽",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 4,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 115,
+    "timestamp": "2025-12-20T00:57:45.865407"
+  },
+  {
+    "id": 30,
+    "user_id": "小丽",
+    "question_id": 1,
+    "tags": [
+      "电磁感应",
+      "法拉第定律"
+    ],
+    "steps_completed": 2,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 283,
+    "timestamp": "2025-12-27T00:57:45.865415"
+  },
+  {
+    "id": 31,
+    "user_id": "小强",
+    "question_id": 5,
+    "tags": [
+      "电磁感应",
+      "交流电"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 132,
+    "timestamp": "2025-12-29T00:57:45.865420"
+  },
+  {
+    "id": 32,
+    "user_id": "小强",
+    "question_id": 1,
+    "tags": [
+      "电磁感应",
+      "法拉第定律"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 194,
+    "timestamp": "2026-01-02T00:57:45.865425"
+  },
+  {
+    "id": 33,
+    "user_id": "小杰",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "公式错误",
+        "input": "速度4m/s"
+      },
+      {
+        "type": "用最大值算功率",
+        "input": "功率800W"
+      }
+    ],
+    "duration": 277,
+    "timestamp": "2025-12-29T00:57:45.865431"
+  },
+  {
+    "id": 34,
+    "user_id": "小杰",
+    "question_id": 5,
+    "tags": [
+      "电磁感应",
+      "交流电"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "计算错误",
+        "input": "算出来是5"
+      },
+      {
+        "type": "起始位置错误",
+        "input": "用sin表示"
+      }
+    ],
+    "duration": 173,
+    "timestamp": "2025-12-24T00:57:45.865439"
+  },
+  {
+    "id": 35,
+    "user_id": "小伟",
+    "question_id": 4,
+    "tags": [
+      "电磁感应",
+      "电磁阻尼"
+    ],
+    "steps_completed": 1,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 97,
+    "timestamp": "2025-12-19T00:57:45.865446"
+  },
+  {
+    "id": 36,
+    "user_id": "小强",
+    "question_id": 3,
+    "tags": [
+      "电磁感应",
+      "自感现象"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 70,
+    "timestamp": "2025-12-21T00:57:45.865451"
+  },
+  {
+    "id": 37,
+    "user_id": "小杰",
+    "question_id": 1,
+    "tags": [
+      "电磁感应",
+      "法拉第定律"
+    ],
+    "steps_completed": 3,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 175,
+    "timestamp": "2025-12-24T00:57:45.865455"
+  },
+  {
+    "id": 38,
+    "user_id": "小强",
+    "question_id": 3,
+    "tags": [
+      "电磁感应",
+      "自感现象"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "审题不清",
+        "input": "漏看条件"
+      },
+      {
+        "type": "用最大值算功率",
+        "input": "功率800W"
+      }
+    ],
+    "duration": 282,
+    "timestamp": "2025-12-22T00:57:45.865461"
+  },
+  {
+    "id": 39,
+    "user_id": "小雪",
+    "question_id": 3,
+    "tags": [
+      "电磁感应",
+      "自感现象"
+    ],
+    "steps_completed": 1,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "计算错误",
+        "input": "算出来是5"
+      },
+      {
+        "type": "用最大值算功率",
+        "input": "功率800W"
+      }
+    ],
+    "duration": 123,
+    "timestamp": "2025-12-30T00:57:45.865467"
+  },
+  {
+    "id": 40,
+    "user_id": "小芳",
+    "question_id": 1,
+    "tags": [
+      "电磁感应",
+      "法拉第定律"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "审题不清",
+        "input": "漏看条件"
+      },
+      {
+        "type": "计算错误",
+        "input": "算出来是5"
+      }
+    ],
+    "duration": 187,
+    "timestamp": "2026-01-03T00:57:45.865473"
+  },
+  {
+    "id": 41,
+    "user_id": "小强",
+    "question_id": 3,
+    "tags": [
+      "电磁感应",
+      "自感现象"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "起始位置错误",
+        "input": "用sin表示"
+      },
+      {
+        "type": "用最大值算功率",
+        "input": "功率800W"
+      }
+    ],
+    "duration": 61,
+    "timestamp": "2025-12-30T00:57:45.865479"
+  },
+  {
+    "id": 42,
+    "user_id": "小华",
+    "question_id": 4,
+    "tags": [
+      "电磁感应",
+      "电磁阻尼"
+    ],
+    "steps_completed": 1,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "公式错误",
+        "input": "速度4m/s"
+      }
+    ],
+    "duration": 112,
+    "timestamp": "2026-01-08T00:57:45.865485"
+  },
+  {
+    "id": 43,
+    "user_id": "小明",
+    "question_id": 3,
+    "tags": [
+      "电磁感应",
+      "自感现象"
+    ],
+    "steps_completed": 2,
+    "total_steps": 4,
+    "errors": [
+      {
+        "type": "公式错误",
+        "input": "速度4m/s"
+      }
+    ],
+    "duration": 121,
+    "timestamp": "2025-12-15T00:57:45.865491"
+  },
+  {
+    "id": 44,
+    "user_id": "小伟",
+    "question_id": 1,
+    "tags": [
+      "电磁感应",
+      "法拉第定律"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 186,
+    "timestamp": "2025-12-25T00:57:45.865496"
+  },
+  {
+    "id": 45,
+    "user_id": "小丽",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [],
+    "duration": 183,
+    "timestamp": "2026-01-03T00:57:45.865500"
+  },
+  {
+    "id": 46,
+    "user_id": "小强",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "公式错误",
+        "input": "速度4m/s"
+      }
+    ],
+    "duration": 232,
+    "timestamp": "2026-01-03T00:57:45.865506"
+  },
+  {
+    "id": 47,
+    "user_id": "小丽",
+    "question_id": 5,
+    "tags": [
+      "电磁感应",
+      "交流电"
+    ],
+    "steps_completed": 3,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 211,
+    "timestamp": "2026-01-05T00:57:45.865511"
+  },
+  {
+    "id": 48,
+    "user_id": "小龙",
+    "question_id": 6,
+    "tags": [
+      "函数",
+      "导数",
+      "极值"
+    ],
+    "steps_completed": 2,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 193,
+    "timestamp": "2025-12-15T00:57:45.865515"
+  },
+  {
+    "id": 49,
+    "user_id": "小丽",
+    "question_id": 4,
+    "tags": [
+      "电磁感应",
+      "电磁阻尼"
+    ],
+    "steps_completed": 4,
+    "total_steps": 4,
+    "errors": [],
+    "duration": 292,
+    "timestamp": "2025-12-14T00:57:45.865521"
+  },
+  {
+    "id": 50,
+    "user_id": "小伟",
+    "question_id": 2,
+    "tags": [
+      "电磁感应",
+      "安培力"
+    ],
+    "steps_completed": 2,
+    "total_steps": 3,
+    "errors": [
+      {
+        "type": "用最大值算功率",
+        "input": "功率800W"
+      },
+      {
+        "type": "计算错误",
+        "input": "算出来是5"
+      }
+    ],
+    "duration": 227,
+    "timestamp": "2025-12-16T00:57:45.865527"
+  }
+]

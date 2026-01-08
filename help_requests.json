@@ -1,0 +1,81 @@
+[
+  {
+    "id": 1,
+    "question_id": 1,
+    "user": "迷茫的小张",
+    "avatar": "😰",
+    "title": "第二问功率怎么算啊？",
+    "content": "我算出来是800W，但答案是1600W，哪里错了？\n\n我的过程：P = Em²/R = 200²/8 = 800W",
+    "status": "answered",
+    "replies": [
+      {
+        "user": "热心学长",
+        "avatar": "🎓",
+        "content": "你用的是最大值！算功率要用有效值E=Em/√2，而且要考虑内阻r！\n\n正确：I=E/(R+r)=10√2A，P=I²R=1600W",
+        "likes": 45,
+        "timestamp": "2024-01-05 15:00:00",
+        "is_best": true
+      }
+    ],
+    "timestamp": "2024-01-05 14:30:00"
+  },
+  {
+    "id": 2,
+    "question_id": 2,
+    "user": "物理小白",
+    "avatar": "🤔",
+    "title": "最大速度为什么加速度是0？",
+    "content": "不太理解为什么达到最大速度时加速度为0，能详细解释一下吗？",
+    "status": "answered",
+    "replies": [
+      {
+        "user": "物理老师",
+        "avatar": "👨‍🏫",
+        "content": "因为速度越大→感应电流越大→安培力越大（阻碍运动）\n\n当安培力=外力F时，合力为0，加速度为0，此时速度最大且不再变化！",
+        "likes": 78,
+        "timestamp": "2024-01-04 10:00:00",
+        "is_best": true
+      },
+      {
+        "user": "同学A",
+        "avatar": "🙋",
+        "content": "可以这样理解：如果还有加速度，速度就会继续变化，那就不是最大了",
+        "likes": 23,
+        "timestamp": "2024-01-04 10:30:00",
+        "is_best": false
+      }
+    ],
+    "timestamp": "2024-01-04 09:00:00"
+  },
+  {
+    "id": 3,
+    "question_id": 3,
+    "user": "高三冲刺",
+    "avatar": "💪",
+    "title": "断开开关后电流为什么不能突变？",
+    "content": "老师说自感线圈电流不能突变，但为什么呢？物理本质是什么？",
+    "status": "pending",
+    "replies": [],
+    "timestamp": "2024-01-06 20:00:00"
+  },
+  {
+    "id": 4,
+    "question_id": 6,
+    "user": "数学困难户",
+    "avatar": "😵",
+    "title": "导数怎么判断单调性？",
+    "content": "f'(x)=3x²-6x，怎么从这个判断f(x)什么时候增什么时候减？",
+    "status": "answered",
+    "replies": [
+      {
+        "user": "数学课代表",
+        "avatar": "📐",
+        "content": "令f'(x)>0，解出x的范围就是增区间\n令f'(x)<0，解出x的范围就是减区间\n\n3x²-6x>0 → 3x(x-2)>0 → x<0或x>2（增）\n3x²-6x<0 → 0<x<2（减）",
+        "likes": 56,
+        "timestamp": "2024-01-06 21:00:00",
+        "is_best": true
+      }
+    ],
+    "timestamp": "2024-01-06 19:30:00"
+  }
+]

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI辅导练习</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --bg-board: #1e3a2f;
+            --text-primary: #ffffff;
+            --text-secondary: #b4b4b4;
+            --text-muted: #707070;
+            --accent: #10a37f;
+            --accent-light: #1ed4a0;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --border: #333;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; }
+        .header { position: fixed; top: 0; left: 0; right: 0; height: 56px; background: var(--bg-secondary); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; z-index: 100; }
+        .back-btn { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); text-decoration: none; font-size: 14px; }
+        .back-btn:hover { color: var(--text-primary); }
+        .header-title { font-size: 16px; font-weight: 500; }
+        .progress-info { display: flex; align-items: center; gap: 12px; font-size: 13px; color: var(--text-muted); }
+        .progress-bar { width: 120px; height: 6px; background: var(--bg-tertiary); border-radius: 3px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+        .main { display: flex; margin-top: 56px; height: calc(100vh - 56px); }
+        .left-panel { flex: 1; display: flex; flex-direction: column; border-right: 1px solid var(--border); }
+        .question-section { padding: 20px; border-bottom: 1px solid var(--border); max-height: 35%; overflow-y: auto; }
+        .question-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+        .tag { padding: 4px 10px; background: var(--bg-tertiary); border-radius: 20px; font-size: 11px; color: var(--text-secondary); }
+        .tag.highlight { background: var(--accent); color: white; }
+        .question-text { font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
+        .chat-section { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 20px; }
+        .message { margin-bottom: 16px; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .msg-user { display: flex; justify-content: flex-end; }
+        .msg-user .bubble { background: var(--accent); color: white; padding: 10px 16px; border-radius: 16px 16px 4px 16px; max-width: 80%; font-size: 14px; }
+        .msg-ai { display: flex; gap: 10px; }
+        .ai-avatar { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), #0d8a6a); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+        .msg-ai .bubble { background: var(--bg-tertiary); padding: 12px 16px; border-radius: 4px 16px 16px 16px; max-width: 80%; font-size: 14px; line-height: 1.6; }
+        .msg-ai .bubble.error { background: rgba(239, 68, 68, 0.15); border-left: 3px solid var(--error); }
+        .msg-ai .bubble.success { background: rgba(16, 163, 127, 0.15); border-left: 3px solid var(--accent); }
+        .input-section { padding: 16px 20px; border-top: 1px solid var(--border); background: var(--bg-secondary); }
+        .input-row { display: flex; gap: 12px; flex-wrap: wrap; }
+        .text-input { flex: 1; min-width: 200px; background: var(--bg-tertiary); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; color: var(--text-primary); font-size: 14px; outline: none; }
+        .text-input:focus { border-color: var(--accent); }
+        .btn { padding: 12px 20px; border-radius: 12px; border: none; font-size: 14px; font-weight: 500; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s; }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-primary:hover { background: var(--accent-light); }
+        .btn-mic { background: var(--bg-tertiary); color: var(--text-primary); border: 1px solid var(--border); }
+        .btn-mic.active { background: var(--error); border-color: var(--error); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+        .btn-hint { background: transparent; color: var(--text-secondary); border: 1px solid var(--border); }
+        .btn-hint:hover { color: var(--text-primary); border-color: var(--text-muted); }
+        .right-panel { width: 50%; display: flex; flex-direction: column; background: var(--bg-board); }
+        .board-header { padding: 16px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; }
+        .board-title { font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 8px; }
+        .board-actions button { padding: 6px 12px; background: rgba(255,255,255,0.1); border: none; border-radius: 6px; color: var(--text-secondary); font-size: 12px; cursor: pointer; }
+        .board-actions button:hover { background: rgba(255,255,255,0.2); color: var(--text-primary); }
+        .board-content { flex: 1; overflow-y: auto; padding: 20px; }
+        .board-step { margin-bottom: 24px; animation: writeIn 0.5s ease; }
+        @keyframes writeIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        .step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .step-number { width: 28px; height: 28px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; }
+        .step-title { font-size: 15px; font-weight: 500; color: var(--accent-light); }
+        .step-content { background: rgba(0,0,0,0.2); border-radius: 12px; padding: 16px; margin-left: 38px; }
+        .step-text { font-size: 14px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6; }
+        .step-formula { font-family: 'Courier New', monospace; font-size: 16px; color: #4ade80; background: rgba(74, 222, 128, 0.1); padding: 12px 16px; border-radius: 8px; margin-bottom: 12px; white-space: pre-wrap; }
+        .step-result { font-size: 18px; font-weight: 600; color: var(--accent-light); padding: 8px 16px; background: rgba(16, 163, 127, 0.2); border-radius: 8px; display: inline-block; }
+        .step-error { background: rgba(239, 68, 68, 0.1); border-left: 3px solid var(--error); }
+        .step-error .step-number { background: var(--error); }
+        .step-error .step-title { color: #fca5a5; }
+        .step-thinking { background: rgba(245, 158, 11, 0.1); border-left: 3px solid var(--warning); }
+        .step-thinking .step-number { background: var(--warning); }
+        .board-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); text-align: center; padding: 40px; }
+        .board-empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        .board-empty-text { font-size: 14px; line-height: 1.6; }
+        .completion-card { background: linear-gradient(135deg, rgba(16,163,127,0.2), rgba(16,163,127,0.05)); border: 1px solid var(--accent); border-radius: 16px; padding: 24px; text-align: center; margin: 20px; }
+        .completion-icon { font-size: 48px; margin-bottom: 12px; }
+        .completion-title { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+        .completion-stats { display: flex; justify-content: center; gap: 24px; margin-top: 16px; }
+        .stat-item { text-align: center; }
+        .stat-value { font-size: 24px; font-weight: 600; color: var(--accent-light); }
+        .stat-label { font-size: 12px; color: var(--text-muted); }
+        @media (max-width: 1024px) { .main { flex-direction: column; } .left-panel { border-right: none; border-bottom: 1px solid var(--border); } .right-panel { width: 100%; height: 50vh; } }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="/" class="back-btn">← 返回题库</a>
+        <div class="header-title">AI辅导练习</div>
+        <div class="progress-info">
+            <span id="progressText">第 0/{{ question.solution_steps|length }} 步</span>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="left-panel">
+            <div class="question-section">
+                <div class="question-meta">
+                    <span class="tag highlight">{{ question.year }}年</span>
+                    <span class="tag">{{ question.region }}</span>
+                    <span class="tag">{{ question.subject }}</span>
+                    {% for tag in question.tags %}<span class="tag">{{ tag }}</span>{% endfor %}
+                </div>
+                <div class="question-text">{{ question.question }}</div>
+            </div>
+            <div class="chat-section">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message msg-ai">
+                        <div class="ai-avatar">🎓</div>
+                        <div class="bubble">好的，我们来看这道题。你打算怎么解？说出你的思路，我会一步步在右边板书上记录并给你反馈。</div>
+                    </div>
+                </div>
+                <div class="input-section">
+                    <div class="input-row">
+                        <input type="text" class="text-input" id="textInput" placeholder="输入你的解题思路..." onkeydown="if(event.key==='Enter')sendInput()">
+                        <button class="btn btn-mic" id="micBtn" onclick="toggleMic()">🎤 <span id="micText">语音</span></button>
+                        <button class="btn btn-primary" onclick="sendInput()">发送</button>
+                        <button class="btn btn-hint" onclick="requestHint()">💡 提示</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="right-panel">
+            <div class="board-header">
+                <div class="board-title">📝 解题板书</div>
+                <div class="board-actions"><button onclick="clearBoard()">清空</button></div>
+            </div>
+            <div class="board-content" id="boardContent">
+                <div class="board-empty" id="boardEmpty">
+                    <div class="board-empty-icon">✏️</div>
+                    <div class="board-empty-text">开始说出你的解题思路<br>我会在这里同步记录每一步</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const questionId = {{ question.id }};
+        const totalSteps = {{ question.solution_steps|length }};
+        let currentStep = 0;
+        let isListening = false;
+        let recognition = null;
+        let sessionErrors = [];
+        let sessionStartTime = Date.now();
+
+        function initSpeechRecognition() {
+            if (!('webkitSpeechRecognition' in window)) { document.getElementById('micBtn').style.display = 'none'; return; }
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            recognition.lang = 'zh-CN';
+            recognition.onresult = (e) => {
+                let final = '';
+                for (let i = e.resultIndex; i < e.results.length; i++) {
+                    if (e.results[i].isFinal) final += e.results[i][0].transcript;
+                }
+                if (final) { document.getElementById('textInput').value = final; sendInput(); }
+            };
+            recognition.onerror = () => stopMic();
+            recognition.onend = () => { if (isListening) recognition.start(); };
+        }
+
+        function toggleMic() { isListening ? stopMic() : startMic(); }
+        function startMic() { if (!recognition) return; isListening = true; recognition.start(); document.getElementById('micBtn').classList.add('active'); document.getElementById('micText').textContent = '停止'; }
+        function stopMic() { if (!recognition) return; isListening = false; recognition.stop(); document.getElementById('micBtn').classList.remove('active'); document.getElementById('micText').textContent = '语音'; }
+
+        async function sendInput() {
+            const input = document.getElementById('textInput');
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage('user', text);
+            input.value = '';
+            try {
+                const res = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ question_id: questionId, input: text, current_step: currentStep })
+                });
+                handleResponse(await res.json());
+            } catch (e) { addMessage('ai', '分析出错了，请重试', 'error'); }
+        }
+
+        function handleResponse(data) {
+            if (data.type === 'correct') {
+                addMessage('ai', data.message, 'success');
+                addBoardStep(data.board, 'correct');
+                currentStep = data.step;
+                updateProgress();
+                if (data.next_hint) setTimeout(() => addMessage('ai', `接下来，${data.next_hint}，你来试试？`), 1000);
+                if (currentStep >= totalSteps) showCompletion();
+            } else if (data.type === 'correction') {
+                addMessage('ai', data.message, 'error');
+                addBoardStep({ title: '❌ ' + data.error_type, content: data.board.content, note: data.board.note }, 'error');
+                sessionErrors.push({ type: data.error_type, input: data.board.content });
+            } else if (data.type === 'guide') {
+                addMessage('ai', data.message);
+                if (data.board) addBoardStep({ title: '💭 思考中', content: data.board.content }, 'thinking');
+            } else if (data.type === 'complete') {
+                addMessage('ai', data.message, 'success');
+                showCompletion();
+            }
+        }
+
+        function addMessage(role, text, type = '') {
+            const chat = document.getElementById('chatMessages');
+            const div = document.createElement('div');
+            div.className = `message msg-${role}`;
+            div.innerHTML = role === 'user' 
+                ? `<div class="bubble">${escapeHtml(text)}</div>`
+                : `<div class="ai-avatar">🎓</div><div class="bubble ${type}">${text}</div>`;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function addBoardStep(data, type = 'correct') {
+            document.getElementById('boardEmpty')?.remove();
+            const board = document.getElementById('boardContent');
+            const div = document.createElement('div');
+            div.className = `board-step ${type === 'error' ? 'step-error' : type === 'thinking' ? 'step-thinking' : ''}`;
+            let html = `<div class="step-header"><div class="step-number">${type === 'correct' ? currentStep + 1 : type === 'error' ? '✗' : '?'}</div><div class="step-title">${data.title || ''}</div></div><div class="step-content">`;
+            if (data.content) html += `<div class="step-text">${data.content}</div>`;
+            if (data.formula) html += `<div class="step-formula">${data.formula}</div>`;
+            if (data.result && type === 'correct') html += `<div class="step-result">${data.result}</div>`;
+            if (data.note) html += `<div class="step-text" style="color:#fca5a5;margin-top:8px;">💡 ${data.note}</div>`;
+            html += '</div>';
+            div.innerHTML = html;
+            board.appendChild(div);
+            board.scrollTop = board.scrollHeight;
+        }
+
+        function updateProgress() {
+            const pct = (currentStep / totalSteps) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('progressText').textContent = `第 ${currentStep}/${totalSteps} 步`;
+        }
+
+        function requestHint() { addMessage('ai', '让我给你一点提示...想想这道题要先处理什么？'); }
+        function clearBoard() {
+            document.getElementById('boardContent').innerHTML = `<div class="board-empty" id="boardEmpty"><div class="board-empty-icon">✏️</div><div class="board-empty-text">开始说出你的解题思路<br>我会在这里同步记录每一步</div></div>`;
+        }
+
+        function showCompletion() {
+            const duration = Math.round((Date.now() - sessionStartTime) / 1000);
+            document.getElementById('boardContent').innerHTML += `
+                <div class="completion-card">
+                    <div class="completion-icon">🎉</div>
+                    <div class="completion-title">太棒了！完成练习</div>
+                    <div class="completion-stats">
+                        <div class="stat-item"><div class="stat-value">${totalSteps}</div><div class="stat-label">完成步骤</div></div>
+                        <div class="stat-item"><div class="stat-value">${sessionErrors.length}</div><div class="stat-label">错误次数</div></div>
+                        <div class="stat-item"><div class="stat-value">${duration}s</div><div class="stat-label">用时</div></div>
+                    </div>
+                </div>`;
+            saveLearningRecord(duration);
+            stopMic();
+        }
+
+        async function saveLearningRecord(duration) {
+            try {
+                await fetch('/api/learning_record', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ question_id: questionId, tags: {{ question.tags|tojson }}, steps_completed: currentStep, total_steps: totalSteps, errors: sessionErrors, duration: duration })
+                });
+            } catch (e) { console.error('保存记录失败', e); }
+        }
+
+        function escapeHtml(text) { const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        initSpeechRecognition();
+    </script>
+</body>
+</html>

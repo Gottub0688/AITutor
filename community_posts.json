@@ -1,0 +1,89 @@
+[
+  {
+    "id": 1,
+    "question_id": 1,
+    "user": "学霸小王",
+    "avatar": "👨‍🎓",
+    "title": "电磁感应题的通用解题框架",
+    "content": "分享一下我的解题思路：\n\n1️⃣ 首先明确是动生还是感生电动势\n2️⃣ 写出电动势表达式 Em=NBSω\n3️⃣ 分析电路，求电流\n4️⃣ 最后根据问题求功率或热量\n\n这道题关键是注意起始位置，从平行位置开始用cos！",
+    "steps": [
+      "确定电动势类型",
+      "代入公式Em=NBSω=200V",
+      "求有效值和电流",
+      "计算功率P=I²R=1600W"
+    ],
+    "likes": 128,
+    "comments": 23,
+    "timestamp": "2024-01-05 14:30:00",
+    "is_verified": true
+  },
+  {
+    "id": 2,
+    "question_id": 1,
+    "user": "物理迷小李",
+    "avatar": "👩‍💻",
+    "title": "容易踩的坑：sin还是cos？",
+    "content": "这道题我一开始也写成sin了！后来才明白：\n\n从垂直位置（磁通量最大）开始 用sin\n从平行位置（磁通量为0）开始 用cos\n\n题目说从线圈平面与磁场平行位置开始计时，所以用cos！",
+    "steps": [
+      "判断起始位置",
+      "平行位置=磁通量变化率最大",
+      "所以e=Em·cos(ωt)"
+    ],
+    "likes": 89,
+    "comments": 15,
+    "timestamp": "2024-01-04 20:15:00",
+    "is_verified": false
+  },
+  {
+    "id": 3,
+    "question_id": 2,
+    "user": "努力的小陈",
+    "avatar": "🧑‍🔬",
+    "title": "导轨问题的能量分析法",
+    "content": "这类题我总结了一个万能方法：\n\n能量守恒：外力做功 = 动能增加 + 电路热量\n\n然后热量按电阻比例分配！\n\n记住：最大速度时加速度为0，安培力=外力",
+    "steps": [
+      "F=BIL=B²L²v/(R+r)",
+      "令a=0解出v_max",
+      "用能量守恒求热量"
+    ],
+    "likes": 156,
+    "comments": 31,
+    "timestamp": "2024-01-03 16:45:00",
+    "is_verified": true
+  },
+  {
+    "id": 4,
+    "question_id": 3,
+    "user": "电路小达人",
+    "avatar": "⚡",
+    "title": "自感题的两个关键时刻",
+    "content": "自感题抓住两个时刻：\n\n✅ 稳定时：线圈=导线（短路并联电阻）\n✅ 断开瞬间：电流不突变！\n\n这道题稳定时L短路R，电流3A全走L\n断开后3A必须走R，所以U=30V",
+    "steps": [
+      "稳定时分析电路",
+      "I=E/r=3A",
+      "断开瞬间I不变",
+      "U_R=IR=30V"
+    ],
+    "likes": 203,
+    "comments": 42,
+    "timestamp": "2024-01-02 11:20:00",
+    "is_verified": true
+  },
+  {
+    "id": 5,
+    "question_id": 5,
+    "user": "交流电爱好者",
+    "avatar": "〰️",
+    "title": "转速换算别忘了！",
+    "content": "这题好多人栽在第一步！\n\n转速n=3000r/min，要换算成角速度：\nω = 2πn/60 = 2π×3000/60 = 100π rad/s\n\n然后才能用Em=NBSω",
+    "steps": [
+      "转速换算ω=100π",
+      "Em=NBSω=40π V",
+      "有效值=最大值/√2"
+    ],
+    "likes": 67,
+    "comments": 8,
+    "timestamp": "2024-01-01 09:00:00",
+    "is_verified": false
+  }
+]

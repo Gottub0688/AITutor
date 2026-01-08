@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>认知诊断分析 - AI题库助手</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #252525;
+            --bg-card: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0a0;
+            --text-muted: #666;
+            --accent: #10a37f;
+            --accent-light: #1ed4a0;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --border: #333;
+        }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg-primary); color: var(--text-primary); min-height: 100vh; line-height: 1.6; }
+        
+        .header { position: fixed; top: 0; left: 0; right: 0; height: 60px; background: var(--bg-secondary); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 100; }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 600; }
+        .logo-icon { font-size: 28px; }
+        .nav-links { display: flex; gap: 8px; }
+        .nav-links a { color: var(--text-secondary); text-decoration: none; font-size: 14px; padding: 8px 16px; border-radius: 8px; transition: all 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: var(--text-primary); background: var(--bg-tertiary); }
+        
+        .main { max-width: 1400px; margin: 0 auto; padding: 80px 24px 40px; }
+        
+        .page-header { margin-bottom: 32px; }
+        .page-title { font-size: 32px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 12px; }
+        .page-desc { color: var(--text-secondary); font-size: 16px; }
+        
+        /* 概览卡片 */
+        .overview-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 32px; }
+        .overview-card { background: var(--bg-card); border-radius: 16px; padding: 24px; text-align: center; border: 1px solid var(--border); }
+        .overview-icon { font-size: 32px; margin-bottom: 12px; }
+        .overview-value { font-size: 36px; font-weight: 700; color: var(--accent); }
+        .overview-value.warning { color: var(--warning); }
+        .overview-value.error { color: var(--error); }
+        .overview-label { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+        
+        /* 分析模块 */
+        .analysis-section { margin-bottom: 32px; }
+        .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+        .section-title { font-size: 20px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .section-badge { font-size: 12px; padding: 4px 12px; background: var(--accent); color: white; border-radius: 20px; }
+        
+        .card { background: var(--bg-card); border-radius: 16px; padding: 24px; border: 1px solid var(--border); }
+        .card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .card-full { grid-column: 1 / -1; }
+        
+        /* 错误归因 */
+        .attribution-list { display: flex; flex-direction: column; gap: 16px; }
+        .attribution-item { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--bg-tertiary); border-radius: 12px; }
+        .attribution-bar { flex: 1; }
+        .attribution-header { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .attribution-name { font-weight: 500; }
+        .attribution-count { color: var(--text-muted); font-size: 14px; }
+        .attribution-progress { height: 8px; background: var(--bg-primary); border-radius: 4px; overflow: hidden; }
+        .attribution-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .attribution-fill.high { background: var(--error); }
+        .attribution-fill.medium { background: var(--warning); }
+        .attribution-fill.low { background: var(--accent); }
+        .attribution-advice { font-size: 13px; color: var(--text-secondary); margin-top: 8px; padding: 12px; background: rgba(16, 163, 127, 0.1); border-radius: 8px; border-left: 3px solid var(--accent); }
+        
+        /* 思维模式 */
+        .thinking-pattern { display: flex; gap: 24px; }
+        .pattern-main { flex: 1; }
+        .pattern-badge { display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; background: linear-gradient(135deg, var(--accent), #0d8a6a); border-radius: 30px; font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+        .pattern-desc { color: var(--text-secondary); margin-bottom: 16px; }
+        .pattern-traits { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+        .trait-tag { padding: 6px 14px; background: var(--bg-tertiary); border-radius: 20px; font-size: 13px; }
+        .pattern-analysis { padding: 16px; background: var(--bg-tertiary); border-radius: 12px; }
+        .pattern-chart { width: 200px; }
+        .radar-placeholder { width: 200px; height: 200px; background: var(--bg-tertiary); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
+        
+        /* 学习风格 */
+        .style-card { display: flex; align-items: center; gap: 20px; padding: 20px; background: var(--bg-tertiary); border-radius: 12px; }
+        .style-icon { font-size: 48px; }
+        .style-info { flex: 1; }
+        .style-name { font-size: 20px; font-weight: 600; margin-bottom: 8px; color: var(--accent-light); }
+        .style-desc { color: var(--text-secondary); margin-bottom: 12px; }
+        .style-strategy { padding: 12px 16px; background: rgba(59, 130, 246, 0.1); border-radius: 8px; border-left: 3px solid var(--info); font-size: 14px; }
+        
+        /* 知识掌握 */
+        .mastery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+        .mastery-item { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--bg-tertiary); border-radius: 10px; border-left: 4px solid; }
+        .mastery-item.green { border-left-color: var(--accent); }
+        .mastery-item.blue { border-left-color: var(--info); }
+        .mastery-item.yellow { border-left-color: var(--warning); }
+        .mastery-item.red { border-left-color: var(--error); }
+        .mastery-tag { font-weight: 500; }
+        .mastery-stats { display: flex; align-items: center; gap: 12px; }
+        .mastery-accuracy { font-size: 14px; }
+        .mastery-level { font-size: 12px; padding: 4px 10px; border-radius: 12px; }
+        .mastery-level.green { background: rgba(16, 163, 127, 0.2); color: var(--accent-light); }
+        .mastery-level.blue { background: rgba(59, 130, 246, 0.2); color: #60a5fa; }
+        .mastery-level.yellow { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+        .mastery-level.red { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        
+        .mastery-summary { display: flex; gap: 24px; margin-bottom: 20px; padding: 16px; background: var(--bg-tertiary); border-radius: 12px; }
+        .summary-item { text-align: center; }
+        .summary-value { font-size: 24px; font-weight: 700; }
+        .summary-label { font-size: 12px; color: var(--text-muted); }
+        
+        /* 建议 */
+        .recommendations { display: flex; flex-direction: column; gap: 16px; }
+        .recommendation-item { padding: 20px; background: var(--bg-tertiary); border-radius: 12px; border-left: 4px solid; }
+        .recommendation-item.high { border-left-color: var(--error); }
+        .recommendation-item.medium { border-left-color: var(--warning); }
+        .recommendation-item.low { border-left-color: var(--info); }
+        .recommendation-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+        .recommendation-priority { font-size: 11px; padding: 3px 8px; border-radius: 4px; text-transform: uppercase; }
+        .recommendation-priority.high { background: var(--error); color: white; }
+        .recommendation-priority.medium { background: var(--warning); color: black; }
+        .recommendation-priority.low { background: var(--info); color: white; }
+        .recommendation-title { font-weight: 600; }
+        .recommendation-content { color: var(--text-secondary); margin-bottom: 12px; }
+        .recommendation-action { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--accent-light); }
+        
+        /* 改进计划 */
+        .plan-timeline { display: flex; flex-direction: column; gap: 20px; }
+        .plan-item { display: flex; gap: 20px; }
+        .plan-period { width: 80px; flex-shrink: 0; }
+        .period-badge { display: inline-block; padding: 8px 16px; background: var(--accent); color: white; border-radius: 20px; font-size: 14px; font-weight: 500; }
+        .plan-goals { flex: 1; background: var(--bg-tertiary); border-radius: 12px; padding: 16px; }
+        .plan-goals ul { margin-left: 20px; }
+        .plan-goals li { margin-bottom: 8px; color: var(--text-secondary); }
+        
+        /* 空状态 */
+        .empty-state { text-align: center; padding: 80px 20px; }
+        .empty-icon { font-size: 80px; margin-bottom: 20px; opacity: 0.5; }
+        .empty-title { font-size: 24px; margin-bottom: 12px; }
+        .empty-desc { color: var(--text-secondary); margin-bottom: 24px; }
+        .btn-start { display: inline-block; padding: 14px 32px; background: var(--accent); color: white; text-decoration: none; border-radius: 12px; font-weight: 600; font-size: 16px; }
+        .btn-start:hover { background: var(--accent-light); }
+        
+        /* 加载状态 */
+        .loading { text-align: center; padding: 60px; color: var(--text-muted); }
+        .loading-spinner { width: 40px; height: 40px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 16px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        @media (max-width: 1024px) {
+            .overview-grid { grid-template-columns: repeat(3, 1fr); }
+            .card-grid { grid-template-columns: 1fr; }
+            .thinking-pattern { flex-direction: column; }
+        }
+        @media (max-width: 768px) {
+            .overview-grid { grid-template-columns: repeat(2, 1fr); }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <span class="logo-icon">📚</span>
+            <span>AI题库助手</span>
+        </div>
+        <nav class="nav-links">
+            <a href="/">题库检索</a>
+            <a href="/analysis">学习分析</a>
+            <a href="/diagnosis" class="active">认知诊断</a>
+            <a href="/community">学习社区</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="page-header">
+            <h1 class="page-title">🧠 认知诊断分析</h1>
+            <p class="page-desc">深度分析你的学习行为、思维模式和知识掌握情况，提供个性化学习建议</p>
+        </div>
+
+        <div id="content">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <p>正在分析学习数据...</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        async function loadDiagnosis() {
+            try {
+                const res = await fetch('/api/cognitive_diagnosis');
+                const data = await res.json();
+                renderDiagnosis(data);
+            } catch (e) {
+                console.error('加载失败', e);
+                document.getElementById('content').innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><p>加载失败，请刷新重试</p></div>';
+            }
+        }
+
+        function renderDiagnosis(data) {
+            const content = document.getElementById('content');
+            
+            if (!data.has_data) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📝</div>
+                        <h2 class="empty-title">还没有学习数据</h2>
+                        <p class="empty-desc">完成一些练习后，这里会显示你的认知诊断分析报告</p>
+                        <a href="/" class="btn-start">开始练习</a>
+                    </div>
+                `;
+                return;
+            }
+
+            const stats = data.basic_stats;
+            const errors = data.error_attribution;
+            const thinking = data.thinking_pattern;
+            const style = data.learning_style;
+            const mastery = data.knowledge_mastery;
+            const recommendations = data.recommendations;
+            const plan = data.improvement_plan;
+
+            content.innerHTML = `
+                <!-- 概览 -->
+                <div class="overview-grid">
+                    <div class="overview-card">
+                        <div class="overview-icon">📝</div>
+                        <div class="overview-value">${stats.total_questions}</div>
+                        <div class="overview-label">练习题目</div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-icon">✅</div>
+                        <div class="overview-value">${stats.overall_accuracy}%</div>
+                        <div class="overview-label">总体正确率</div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-icon">⚠️</div>
+                        <div class="overview-value ${stats.total_errors > 5 ? 'warning' : ''}">${stats.total_errors}</div>
+                        <div class="overview-label">错误次数</div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-icon">⏱️</div>
+                        <div class="overview-value">${stats.avg_duration}s</div>
+                        <div class="overview-label">平均用时</div>
+                    </div>
+                    <div class="overview-card">
+                        <div class="overview-icon">🎯</div>
+                        <div class="overview-value">${mastery.summary.mastered}</div>
+                        <div class="overview-label">已掌握知识点</div>
+                    </div>
+                </div>
+
+                <!-- 错误归因分析 -->
+                <div class="analysis-section">
+                    <div class="section-header">
+                        <h2 class="section-title">🔍 错误归因分析</h2>
+                        <span class="section-badge">共${errors.total_errors}次错误</span>
+                    </div>
+                    <div class="card">
+                        <div class="attribution-list">
+                            ${errors.categories.length ? errors.categories.map(cat => `
+                                <div class="attribution-item">
+                                    <div class="attribution-bar">
+                                        <div class="attribution-header">
+                                            <span class="attribution-name">${cat.name}</span>
+                                            <span class="attribution-count">${cat.count}次 (${cat.percentage}%)</span>
+                                        </div>
+                                        <div class="attribution-progress">
+                                            <div class="attribution-fill ${cat.percentage > 40 ? 'high' : cat.percentage > 20 ? 'medium' : 'low'}" style="width: ${cat.percentage}%"></div>
+                                        </div>
+                                        <div class="attribution-advice">💡 ${cat.advice}</div>
+                                    </div>
+                                </div>
+                            `).join('') : '<p style="color:var(--text-muted);text-align:center;padding:20px;">暂无错误记录 🎉</p>'}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 思维模式 & 学习风格 -->
+                <div class="analysis-section">
+                    <div class="card-grid">
+                        <div class="card">
+                            <h2 class="section-title" style="margin-bottom:20px;">🧩 思维模式分析</h2>
+                            <div class="thinking-pattern">
+                                <div class="pattern-main">
+                                    <div class="pattern-badge">
+                                        ${getPatternIcon(thinking.primary)} ${thinking.primary}
+                                    </div>
+                                    <p class="pattern-desc">${thinking.analysis}</p>
+                                    <div class="pattern-traits">
+                                        ${thinking.primary_info.traits.map(t => `<span class="trait-tag">${t}</span>`).join('')}
+                                    </div>
+                                    <div class="pattern-analysis">
+                                        <p><strong>优势：</strong>${thinking.primary_info.strength}</p>
+                                        <p style="margin-top:8px;"><strong>建议：</strong>${thinking.primary_info.advice}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <h2 class="section-title" style="margin-bottom:20px;">📖 学习风格</h2>
+                            <div class="style-card">
+                                <div class="style-icon">${getStyleIcon(style.primary)}</div>
+                                <div class="style-info">
+                                    <div class="style-name">${style.primary}学习者</div>
+                                    <p class="style-desc">${style.description}</p>
+                                    <div class="style-strategy">
+                                        <strong>推荐策略：</strong>${style.strategy}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 知识掌握度 -->
+                <div class="analysis-section">
+                    <div class="section-header">
+                        <h2 class="section-title">📊 知识掌握度</h2>
+                    </div>
+                    <div class="card">
+                        <div class="mastery-summary">
+                            <div class="summary-item">
+                                <div class="summary-value" style="color:var(--accent);">${mastery.summary.mastered}</div>
+                                <div class="summary-label">掌握</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value" style="color:var(--info);">${mastery.summary.familiar}</div>
+                                <div class="summary-label">熟悉</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value" style="color:var(--warning);">${mastery.summary.known}</div>
+                                <div class="summary-label">了解</div>
+                            </div>
+                            <div class="summary-item">
+                                <div class="summary-value" style="color:var(--error);">${mastery.summary.weak}</div>
+                                <div class="summary-label">薄弱</div>
+                            </div>
+                        </div>
+                        <div class="mastery-grid">
+                            ${mastery.details.map(m => `
+                                <div class="mastery-item ${m.color}">
+                                    <span class="mastery-tag">${m.tag}</span>
+                                    <div class="mastery-stats">
+                                        <span class="mastery-accuracy">${m.accuracy}%</span>
+                                        <span class="mastery-level ${m.color}">${m.level}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 个性化建议 -->
+                <div class="analysis-section">
+                    <div class="section-header">
+                        <h2 class="section-title">💡 个性化建议</h2>
+                    </div>
+                    <div class="card">
+                        <div class="recommendations">
+                            ${recommendations.map(r => `
+                                <div class="recommendation-item ${r.priority}">
+                                    <div class="recommendation-header">
+                                        <span class="recommendation-priority ${r.priority}">${r.priority === 'high' ? '重要' : r.priority === 'medium' ? '建议' : '参考'}</span>
+                                        <span class="recommendation-title">${r.title}</span>
+                                    </div>
+                                    <p class="recommendation-content">${r.content}</p>
+                                    <div class="recommendation-action">
+                                        <span>→</span>
+                                        <span>${r.action}</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 改进计划 -->
+                <div class="analysis-section">
+                    <div class="section-header">
+                        <h2 class="section-title">📅 改进计划</h2>
+                    </div>
+                    <div class="card">
+                        <div class="plan-timeline">
+                            ${plan.map(p => `
+                                <div class="plan-item">
+                                    <div class="plan-period">
+                                        <span class="period-badge">${p.period}</span>
+                                    </div>
+                                    <div class="plan-goals">
+                                        <ul>
+                                            ${p.goals.map(g => `<li>${g}</li>`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getPatternIcon(pattern) {
+            const icons = { '直觉型': '⚡', '分析型': '🔬', '试错型': '🔄', '记忆型': '📚' };
+            return icons[pattern] || '🧠';
+        }
+
+        function getStyleIcon(style) {
+            const icons = { '视觉型': '👁️', '逻辑型': '🧮', '实践型': '🛠️', '反思型': '🪞' };
+            return icons[style] || '📖';
+        }
+
+        loadDiagnosis();
+    </script>
+</body>
+</html>
